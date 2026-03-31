@@ -1,0 +1,42 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<TargetFramework>net10.0</TargetFramework>
+		<Nullable>enable</Nullable>
+	</PropertyGroup>
+
+	<ItemGroup>
+	<PackageReference Include="Neo.SmartContract.Framework" Version="3.*" />
+	</ItemGroup>
+	
+	<!--Generate devpack path-->
+
+	<PropertyGroup>
+		<ROOT_DIR Condition=" '$(ROOT_DIR)' == '' ">$(SolutionDir)</ROOT_DIR>
+	</PropertyGroup>
+
+	<PropertyGroup Condition=" '$(OS)' == 'Windows_NT' ">
+		<NeoDevpackDir>$(ROOT_DIR)tools\neo-devpack-dotnet\src\Neo.Compiler.CSharp\bin\Debug\net10.0</NeoDevpackDir>
+		<NccsCommand>$(NeoDevpackDir)\nccs.exe</NccsCommand>
+	</PropertyGroup>
+
+	<PropertyGroup Condition=" '$(OS)' != 'Windows_NT' ">
+		<NeoDevpackDir>$(ROOT_DIR)tools/neo-devpack-dotnet/src/Neo.Compiler.CSharp/bin/Debug/net10.0</NeoDevpackDir>
+		<NccsCommand>$(NeoDevpackDir)/nccs</NccsCommand>
+	</PropertyGroup>
+
+	<!--Check Debug-->
+	
+	<PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+		<NccsExtraArgs>-d</NccsExtraArgs>
+	</PropertyGroup>
+
+	<PropertyGroup Condition="'$(Configuration)' != 'Debug'">
+		<NccsExtraArgs>--optimize=All</NccsExtraArgs>
+	</PropertyGroup>
+	
+	<Target Name="PostBuild" AfterTargets="Build">
+		<Exec Command="nccs &quot;$(ProjectDir)&quot; --generate-interface --security-analysis --generate-artifacts all -d" />
+	</Target>
+
+</Project>
